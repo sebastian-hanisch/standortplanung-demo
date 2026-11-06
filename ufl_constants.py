@@ -52,7 +52,7 @@ PRESETS = {
 # Jede Zahl in diesen Texten ist in tests/test_claims.py belegt.
 PRESET_HELP = {
     "🗺️ Standardnetz": "25 Kandidaten, 50 Kunden, Fixkosten-Faktor 100 %: das Optimum kostet 39 967 und öffnet 8 Standorte. Die starke LP erreicht das Optimum (100,0 %), die schwache nur 63,6 %. Add endet bei 41 872 (4,8 % darüber), Drop und Interchange finden das Optimum. Dual Ascent erreicht 85,7 %, mit Anpassung 99,4 %.",
-    "➕ Add-Falle": "3 Standorte, 4 Kunden: Add öffnet zuerst S2 (der billigste Einzelstandort) und bleibt bei 17; das Optimum 16 öffnet S1 und S3, Drop und Interchange finden es. Der Dual Ascent beweist es: Schranke 16, Auswahl 16.",
+    "➕ Add-Falle": "3 Standorte, 4 Kunden: Add öffnet zuerst S2 (der billigste Einzelstandort, Kosten 18) und endet bei 17; das Optimum 16 öffnet S1 und S3, Drop und Interchange finden es. Der Dual Ascent beweist es: Schranke 16, Auswahl 16.",
     "➖ Drop-Falle": "3 Standorte, 4 Kunden: Drop schließt sich in die Auswahl {S2, S3} (22); das Optimum 21 ist S1 allein, Add findet es. Der Dual Ascent kommt mit Anpassung nur auf 20 (ohne 19): die Lücke von 1 bleibt, bewiesen ist nichts.",
     "🔁 Interchange steckt fest": "3 Standorte, 4 Kunden: Add öffnet nur S1 (21). Von dort hilft kein einzelnes Öffnen, Schließen oder Tauschen; das Optimum {S2, S3} kostet 20, Drop findet es, der Dual Ascent beweist es (20 = 20).",
     "🧮 LP gebrochen": "3 Standorte, 4 Kunden: das Optimum ist S2 allein (25), die starke LP kommt nur auf 24,5 (98,0 %) und öffnet Standorte anteilig; die schwache LP auf 18,25 (73,0 %). Dual Ascent: 21, mit Anpassung 24.",

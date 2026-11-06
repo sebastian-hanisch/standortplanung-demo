@@ -26,7 +26,7 @@ def test_cost_of_by_hand():
 
 
 def test_add_trap_add_ends_above_the_optimum_drop_and_interchange_do_not():
-    """Lehrnetz Add-Falle: Add öffnet S2 (billigster Einzelzug) und bleibt bei 17; das Optimum 16 ist {S1, S3}."""
+    """Lehrnetz Add-Falle: Add öffnet S2 (billigster Einzelzug, Kosten 18) und endet bei 17; das Optimum 16 ist {S1, S3}."""
     inst = sc.teaching("add_trap")
     opt, sets = ex.brute_force(inst)
     assert (opt, sets) == (16, [(0, 2)])

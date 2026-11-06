@@ -45,7 +45,7 @@ Dual Ascent mit Anpassung erreicht 93,6 % (schlechtestes 89,1 %, ohne Anpassung 
 **Größenreihe** (5 Kartennetze je Größe, 10 × 20 / 20 × 50 / 30 × 75 / 40 × 100): offene Standorte im Mittel 4,0 / 7,6 / 10,6 / 13,0; starke LP 100,0 %, gleich dem Optimum in 5 / 5 / 5 / 4 von 5 Netzen; schwache LP 76,4 / 66,3 / 62,6 / 59,2 %. Bewertete Nachbarn: Add 40 / 144 / 290 / 484, Drop 49 / 183 / 414 / 739, Interchange 52 / 184 / 516 / 1 486; Abstand von Interchange 0,00 / 0,12 / 0,01 / 0,28 %. Der Abstand bleibt klein, der Aufwand wächst mit der Zahl der Kandidaten (Interchange am stärksten, es prüft Tauschzüge über alle Paare).
 
 **Lehrnetze von Hand** (3 Standorte, 4 Kunden; per Brute-Force-Suche gefunden, im Test nachgerechnet):
-- **Add-Falle:** Add öffnet zuerst S2 (der billigste Einzelstandort, Kosten 17), das Optimum 16 ist {S1, S3}; Drop und Interchange finden es. Der Dual Ascent beweist es: Schranke 16, Auswahl 16.
+- **Add-Falle:** Add öffnet zuerst S2 (der billigste Einzelstandort, Kosten 18) und endet bei 17 mit {S1, S2}, das Optimum 16 ist {S1, S3}; Drop und Interchange finden es. Der Dual Ascent beweist es: Schranke 16, Auswahl 16.
 - **Drop-Falle:** Drop schließt sich in {S2, S3} (22), das Optimum 21 ist S1 allein, Add findet es. Dual Ascent 19, mit Anpassung 20: die Lücke von 1 bleibt.
 - **Interchange steckt fest:** Add öffnet nur S1 (21); von dort hilft kein einzelnes Öffnen, Schließen oder Tauschen, das Optimum {S2, S3} kostet 20 und ist zwei Standorte weit weg. Drop findet es, der Dual Ascent beweist es (20 = 20).
 - **Beide Fallen** (4 Standorte, 5 Kunden): Add und Drop enden bei 28 in {S2, S4}, Interchange tauscht S4 gegen S1 und trifft das Optimum 27 ({S1, S2}).
