@@ -294,7 +294,7 @@ st.caption(
 dual = a["dual_adj"]
 d1, d2, d3, d4 = st.columns(4)
 d1.metric("Dual Ascent: Schranke", _int(dual.lower_bound), delta=f"ohne Anpassung {_int(a['dual'].lower_bound)}", delta_color="off", help="Summe der Kundenwerte nach Aufstieg und Anpassung; ohne LP-Löser berechnet.")
-d2.metric("Auswahl aus den knappen Standorten", _int(dual.primal_cost), delta=f"Lücke {_int(dual.gap)}", delta_color="off", help="Kosten der Auswahl, die die Komplementarität aus den knappen Standorten liest. Gleich der Schranke heißt: bewiesen optimal.")
+d2.metric("Auswahl aus den knappen Standorten", _int(dual.primal_cost), delta=f"Lücke {_int(dual.gap)}", delta_color="off", help="Kosten der Auswahl, die der komplementäre Schlupf (Complementary Slackness) aus den knappen Standorten liest. Gleich der Schranke heißt: bewiesen optimal.")
 d3.metric("Bewiesen optimal?", "ja" if dual.proven else "nein", help="Ja, wenn die Kosten der Auswahl gleich der Schranke sind.")
 d4.metric("Kantenoperationen", _int(dual.ops), help="Geprüfte Kunde-Standort-Paare in Aufstieg und Anpassung.")
 with st.expander("Dual Ascent Schritt für Schritt"):
@@ -401,7 +401,7 @@ Bei ganzzahligem $y$ ist $x$ von selbst ganzzahlig: jeder Kunde nimmt den billig
 **Dual.** Für die starke LP ergibt sich (nach Elimination der Multiplikatoren von $x_{ij}\le y_i$):
 $$\max\sum_j v_j\quad\text{u.d.N.}\quad\sum_j\max(0,v_j-c_{ij})\le f_i\ \ \forall i.$$
 **Dual Ascent** (Erlenkotter 1978): Start $v_j=\min_ic_{ij}$; je Kunde $v_j$ anheben bis zum nächsten Knickpunkt $c_{ij}$ oder bis ein Standort knapp wird ($s_i=f_i-\sum_j\max(0,v_j-c_{ij})=0$); ein einmal blockierter Kunde bleibt blockiert (die Restbeträge sinken nur), ein Durchlauf genügt. $\sum_jv_j$ ist eine untere Schranke.
-**Komplementarität:** öffnet man knappe Standorte so, dass kein Kunde zu zwei offenen mit $v_j>c_{ij}$ beiträgt, sind die Kosten gleich $\sum_jv_j$ und die Lösung optimal. **Anpassung** (hier vereinfacht): $v_j$ auf den niedrigsten knappen Standort senken, alle anderen erneut anheben, behalten, wenn die Summe steigt.
+**Komplementärer Schlupf (Complementary Slackness):** öffnet man knappe Standorte so, dass kein Kunde zu zwei offenen mit $v_j>c_{ij}$ beiträgt, sind die Kosten gleich $\sum_jv_j$ und die Lösung optimal. **Anpassung** (hier vereinfacht): $v_j$ auf den niedrigsten knappen Standort senken, alle anderen erneut anheben, behalten, wenn die Summe steigt.
 
 **Add / Drop / Interchange** sind Nachbarschaftssuchen in $\{0,1\}^{|I|}$ mit den Zügen öffnen, schließen, tauschen; sie halten in einem lokalen Optimum. UFL ist NP-schwer (Reduktion von Set Cover), eine 1,488-Näherung ist bekannt (Li 2013); die Schranken oben gelten für die hier gemessenen Netze.
 
