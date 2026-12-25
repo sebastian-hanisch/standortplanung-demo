@@ -155,6 +155,46 @@ def test_map_nets_dual_ascent(dist_map):
     assert (s["polished"], s["polished_max"]) == (PCT(0.02, abs=0.01), PCT(0.41, abs=0.01)) and sum(1 for r in rows if r["polished"] == 0) == 35
 
 
+def _ascent_in_rounds(inst, order):
+    """Aufstieg nach Letchford und Miller (2012, Abschnitt 2.1): in Runden, je Runde und Kunde höchstens bis zur nächsten Kostenstufe, bis alle blockiert sind."""
+    m, c = inst.m, inst.c
+    levels = [sorted(c[i][j] for i in range(m)) for j in range(inst.n)]
+    v = [lv[0] for lv in levels]
+    slack = list(inst.f)
+    k = [0] * inst.n
+    active = dl.customer_order(inst, order)
+    while active:
+        still = []
+        for j in active:
+            paying = [i for i in range(m) if c[i][j] <= v[j]]
+            delta = min(slack[i] for i in paying)
+            if delta == 0:
+                continue
+            while k[j] + 1 < m and levels[j][k[j] + 1] <= v[j]:
+                k[j] += 1
+            if k[j] + 1 < m:
+                delta = min(delta, levels[j][k[j] + 1] - v[j])
+            for i in paying:
+                slack[i] -= delta
+            v[j] += delta
+            still.append(j)
+        active = still
+    return v
+
+
+def test_ascent_in_rounds_is_much_stronger_than_the_simplified_one(dist_map):
+    """README und Grenzen-Tabelle der App: rundenweise 99,8 % gegen 87,8 % der Demo-Variante; im Standardnetz in allen vier Reihenfolgen das Optimum."""
+    pct = []
+    for seed, row in zip(C.SWEEP_SEEDS, dist_map["rows"]):
+        inst = sc.generate_map(STD.sites, STD.customers, STD.fixed, seed)
+        v = _ascent_in_rounds(inst, "index")
+        assert dl.is_dual_feasible(inst, v)
+        pct.append(100.0 * sum(v) / row["opt"])
+    assert len(pct) == 40 and sum(pct) / len(pct) == PCT(99.8, abs=0.05) and dist_map["summary"]["dual"] == PCT(87.84, abs=0.01)
+    std = ev.build(STD)
+    assert [sum(_ascent_in_rounds(std, o)) for o in dl.ORDERS] == [39967] * 4
+
+
 # --- Gleichstandsnetze -----------------------------------------------------------------------------------------------------------------------
 
 def test_ties_nets_are_where_ufl_gets_hard(dist_ties):
@@ -201,6 +241,7 @@ def test_fixed_cost_series_on_ties_nets(series_ties):
     assert [r[f]["tight"] for f in fixed] == [19, 3, 1, 1, 2]
     assert [r[f]["weak"] for f in fixed] == pytest.approx([97.58, 82.62, 70.20, 61.69, 56.44], abs=0.05)
     assert [r[f]["dual_adj"] for f in fixed] == pytest.approx([99.84, 95.22, 93.31, 91.73, 85.87], abs=0.03)
+    assert r[25]["add"] == PCT(3.75, abs=0.01) and r[400]["add"] == PCT(1.96, abs=0.01)    # Bildunterschrift der Fixkosten-Reihe
 
 
 # --- Größenreihe (5 Netze je Größe) ------------------------------------------------------------------------------------------------------------

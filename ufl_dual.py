@@ -1,12 +1,13 @@
-"""Dual Ascent nach Erlenkotter (1978): eine untere Schranke ohne LP-Löser.
+"""Dual Ascent in vereinfachter Form (in Anlehnung an Erlenkotter 1978): eine untere Schranke ohne LP-Löser.
 
 Das duale Programm der starken Formulierung lautet: maximiere die Summe der Kundenwerte v_j, sodass für jeden Standort i die Summe der Beiträge
 max(0, v_j - c_ij) höchstens die Fixkosten f_i beträgt. Der Aufstieg beginnt bei v_j = billigster Standort und hebt jeden Kundenwert an, bis ein Standort
 "voll bezahlt" (knapp) ist. Ein knapper Standort blockiert alle Kunden, die zu ihm beitragen; ein einmal blockierter Kunde bleibt blockiert, weil die Restbeträge
-nur sinken. Ein Durchlauf über die Kunden genügt daher, und jede Zahl bleibt ganzzahlig.
+nur sinken. Ein Durchlauf über die Kunden genügt daher, und jede Zahl bleibt ganzzahlig. Abweichung: Letchford und Miller (2012) beschreiben den Aufstieg in Runden, in denen
+jeder Kundenwert höchstens bis zur nächsten Kostenstufe steigt; das liefert auf den Kartennetzen eine höhere Schranke (siehe README und tests/test_claims.py).
 
 Primale Lösung aus der Komplementarität: eröffnet werden nur knappe Standorte, und zwar so, dass kein Kunde zu zwei offenen Standorten beiträgt (Beitrag > 0).
-Dann sind die Kosten gleich der Schranke und die Lösung ist bewiesen optimal; sonst bleibt eine Lücke.
+Hat dann noch jeder Kunde einen offenen Standort mit Kosten <= Kundenwert, sind die Kosten gleich der Schranke und die Lösung ist bewiesen optimal; sonst bleibt eine Lücke.
 """
 
 from dataclasses import dataclass
@@ -121,7 +122,7 @@ def ascent(inst, order="index"):
 
 
 def adjust(inst, s, order="index", max_passes=5):
-    """Anpassung (Erlenkotter, vereinfacht): den Wert eines Kunden auf den niedrigsten knappen Standort senken, alle anderen erneut anheben; behalten, wenn die
+    """Anpassung (eigene, vereinfachte Regel in Anlehnung an Erlenkotter): den Wert eines Kunden auf den niedrigsten knappen Standort senken, alle anderen erneut anheben; behalten, wenn die
     Summe steigt. Wiederholen, bis ein Durchlauf nichts mehr bringt. Liefert die Zahl der Durchläufe mit Verbesserung."""
     order_js = customer_order(inst, order)
     improved_passes = 0

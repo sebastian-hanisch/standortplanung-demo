@@ -79,7 +79,7 @@ st.markdown(
     """
 Welche von mehreren Kandidaten-Standorten soll man eröffnen, wenn jeder Kunde vom nächsten offenen Standort beliefert wird? Jeder Standort kostet **Fixkosten**, jede Belieferung kostet Nachfrage mal Entfernung; ohne Kapazitätsgrenze der Standorte
 heißt das Modell **Uncapacitated Facility Location (UFL)**. Es ist dieselbe Ja/Nein-Entscheidung wie beim Fixkosten-Netzdesign (Stück 10 der Netzwerkfluss-Linie), und dort war die LP-Schranke schwach (etwa 70 % des Optimums).
-Hier ist sie **fast exakt**: die LP-Relaxation liefert meist schon eine ganzzahlige Lösung. Die Demo zeigt, warum das so ist, welche einfachen Heuristiken (**Add**, **Drop**, **Interchange**) wie nah herankommen, wie **Dual Ascent** (Erlenkotter) eine Schranke ganz ohne LP-Löser liefert
+Hier ist sie **fast exakt**: die LP-Relaxation liefert meist schon eine ganzzahlige Lösung. Die Demo zeigt, warum das so ist, welche einfachen Heuristiken (**Add**, **Drop**, **Interchange**) wie nah herankommen, wie **Dual Ascent** (hier eine vereinfachte Variante in Anlehnung an Erlenkotter) eine Schranke ganz ohne LP-Löser liefert
 und wann UFL trotzdem schwer wird.
 """
 )
@@ -132,7 +132,7 @@ with st.sidebar:
     net_key = st.selectbox("Netz", list(C.NETS), key="net_select", format_func=lambda k: C.NETS[k],
                            help="Ein Zufallsnetz mit Karte, ein Gleichstandsnetz mit vielen gleich guten Auswahlen (dort wird UFL schwer) oder ein kleines Lehrnetz, an dem sich ein Effekt von Hand nachrechnen lässt.")
     order = st.radio("Reihenfolge der Kunden im Dual Ascent", list(dl.ORDERS), key="order_radio", format_func=lambda k: dl.ORDERS[k],
-                     help="Der Dual Ascent hebt die Kundenwerte nacheinander an; die Reihenfolge ändert die Schranke ein wenig (ohne Anpassungsschritt stärker als mit).")
+                     help="Der Dual Ascent hebt die Kundenwerte nacheinander an; die Reihenfolge ändert die Schranke (Standardnetz: ohne Anpassung zwischen 32 870 und 37 781, mit Anpassung zwischen 33 924 und 39 944).")
     if net_key in ("map", "ties"):
         seed_widget("sites_slider")
         sites = st.slider("Kandidaten-Standorte", *bounds("sites_slider"), key="sites_slider")
@@ -319,7 +319,7 @@ if st.session_state.get("series_on"):
     st.table({"Fixkosten-Faktor": [f"{r['fixed']} %" for r in series], "offene Standorte im Optimum": [_f(r["n_open"], 1) for r in series],
               "LP-Wert = Optimum in": [f"{r['tight']} von {r['count']} Netzen" for r in series],
               "schwache / starke LP / Dual Ascent [%]": [f"{_f(r['weak'], 1)} / {_f(r['strong'], 2)} / {_f(r['dual_adj'], 1)}" for r in series]})
-    st.caption("Mit steigenden Fixkosten werden weniger Standorte geöffnet; die schwache Schranke fällt. Bei Kartennetzen bleibt die starke praktisch bei 100 %, und Add wird mit den Fixkosten schlechter, weil es früh zu viele Standorte öffnet, die es später nicht mehr schließt; bei Gleichstandsnetzen fällt auch die starke Schranke (bis auf etwa 97 %), und Add wird nicht schlechter.")
+    st.caption("Mit steigenden Fixkosten werden weniger Standorte geöffnet; die schwache Schranke fällt. Bei Kartennetzen bleibt die starke praktisch bei 100 %; in der Voreinstellungsgröße (25 × 50) liegt Add mit höheren Fixkosten weiter über dem Optimum (0,58 % beim Faktor 25 %, 3,85 % beim Faktor 400 %; Add kann nur öffnen, nicht schließen). Bei den Gleichstandsnetzen (30 × 30) fällt auch die starke Schranke (auf etwa 97 %), und Add liegt beim Faktor 400 % (1,96 %) näher am Optimum als beim Faktor 25 % (3,75 %).")
 
 st.subheader("🔬 Gilt das in jedem Netz?")
 st.caption("40 feste Netze mit den gewählten Größen: Schranken, Ganzzahligkeit der starken LP, Abstände der Heuristiken, Dual Ascent.")
@@ -364,7 +364,7 @@ st.markdown(
 | **Kosten linear in Entfernung und Nachfrage** | Realistisch sind Staffeln, Straßennetze und Lieferzeiten; hier ist $c_{ij}$ Nachfrage mal Luftlinie in Zehntel-Einheiten, ganzzahlig. |
 | **Eine Ebene** | Zwei Ebenen (Werke → Verteilzentren → Filialen) und Routing (Location-Routing) sind nicht gebaut; sie überlappen mit der Tourenplanung. |
 | **Feste Anzahl statt Fixkosten (p-Median)** | Wird die Zahl der offenen Standorte vorgegeben und sind die Fixkosten 0, ist das p-Median (k-Medoids mit Entfernungen); dafür gibt es kein eigenes Stück: die k-Means-Demo rechnet k-Medoids (Schalter Mittelwert/Medoid) und vergleicht es mit dem exakten p-Median, die p-Center-Demo stellt das p-Median dem p-Center gegenüber. |
-| **Dual Ascent ohne volle DUALOC-Anpassung** | Die Anpassung ist vereinfacht (Kundenwert auf den niedrigsten knappen Standort senken, alle anderen erneut anheben, behalten, wenn die Summe steigt); Erlenkotters Original ist feiner und liefert oft eine noch bessere Schranke. |
+| **Dual Ascent ist vereinfacht** | Die Demo hebt jeden Kundenwert in einem Zug an, bis ein Standort den Kunden blockiert. Letchford und Miller (2012) beschreiben den klassischen Aufstieg in Runden: je Runde höchstens bis zur nächsten Kostenstufe. Auf den 40 Kartennetzen (25 × 50, Fixkosten 100 %) erreicht der rundenweise Aufstieg ohne Anpassung im Mittel 99,8 % des Optimums, der Aufstieg der Demo 87,8 %. Auch Anpassung und Auswahl aus den knappen Standorten sind eigene, vereinfachte Regeln der Demo. |
 | **Erzeugte Netze** | Gleichverteilte Standorte und Kunden auf einer Karte, keine Fremddaten; die Gleichstandsnetze sind eine Konstruktion, kein Praxisfall. |
 """
 )
@@ -400,10 +400,10 @@ Bei ganzzahligem $y$ ist $x$ von selbst ganzzahlig: jeder Kunde nimmt den billig
 
 **Dual.** Für die starke LP ergibt sich (nach Elimination der Multiplikatoren von $x_{ij}\le y_i$):
 $$\max\sum_j v_j\quad\text{u.d.N.}\quad\sum_j\max(0,v_j-c_{ij})\le f_i\ \ \forall i.$$
-**Dual Ascent** (Erlenkotter 1978): Start $v_j=\min_ic_{ij}$; je Kunde $v_j$ anheben bis zum nächsten Knickpunkt $c_{ij}$ oder bis ein Standort knapp wird ($s_i=f_i-\sum_j\max(0,v_j-c_{ij})=0$); ein einmal blockierter Kunde bleibt blockiert (die Restbeträge sinken nur), ein Durchlauf genügt. $\sum_jv_j$ ist eine untere Schranke.
-**Komplementärer Schlupf (Complementary Slackness):** öffnet man knappe Standorte so, dass kein Kunde zu zwei offenen mit $v_j>c_{ij}$ beiträgt, sind die Kosten gleich $\sum_jv_j$ und die Lösung optimal. **Anpassung** (hier vereinfacht): $v_j$ auf den niedrigsten knappen Standort senken, alle anderen erneut anheben, behalten, wenn die Summe steigt.
+**Dual Ascent** (vereinfacht, in Anlehnung an Bilde/Krarup 1977 und Erlenkotter 1978, zitiert nach Letchford und Miller 2012): Start $v_j=\min_ic_{ij}$; die Kunden nacheinander, jedes $v_j$ in einem Zug anheben, bis ein knapper Standort ($s_i=f_i-\sum_j\max(0,v_j-c_{ij})=0$) den Kunden blockiert; ein einmal blockierter Kunde bleibt blockiert (die Restbeträge sinken nur), ein Durchlauf genügt. $\sum_jv_j$ ist eine untere Schranke. Letchford und Miller beschreiben stattdessen Runden, in denen jeder Kundenwert höchstens bis zur nächsten Kostenstufe steigt.
+**Komplementärer Schlupf (Complementary Slackness):** sind knappe Standorte so geöffnet, dass jeder Kunde einen offenen mit $c_{ij}\le v_j$ hat und kein Kunde zu zwei offenen mit $v_j>c_{ij}$ beiträgt, sind die Kosten gleich $\sum_jv_j$ und die Lösung optimal. Die Auswahlregel der Demo sichert nur die zweite Bedingung, deshalb kann eine Lücke bleiben. **Anpassung** (hier vereinfacht): $v_j$ auf den niedrigsten knappen Standort senken, alle anderen erneut anheben, behalten, wenn die Summe steigt.
 
-**Add / Drop / Interchange** sind Nachbarschaftssuchen in $\{0,1\}^{|I|}$ mit den Zügen öffnen, schließen, tauschen; sie halten in einem lokalen Optimum. UFL ist NP-schwer (Reduktion von Set Cover), eine 1,488-Näherung ist bekannt (Li 2013); die Schranken oben gelten für die hier gemessenen Netze.
+**Add / Drop / Interchange** sind Nachbarschaftssuchen in $\{0,1\}^{|I|}$ mit den Zügen öffnen, schließen, tauschen; sie halten in einem lokalen Optimum. UFL ist NP-schwer (Set Cover ist ein Sonderfall), für metrische Kosten ist eine 1,488-Näherung bekannt (Li 2013); die Schranken oben gelten für die hier gemessenen Netze.
 
 Implementiert in `ufl_scenario.py` (Netze, Lehrnetze, Zufallsgenerator), `ufl_heuristics.py` (Add, Drop, Interchange), `ufl_dual.py` (Dual Ascent, Anpassung, primale Auswahl), `ufl_exact.py` (HiGHS: Optimum, starke und schwache LP), `ufl_evaluation.py` (Vergleiche, Reihen, Verteilungen).
         """

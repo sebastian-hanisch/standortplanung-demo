@@ -7,7 +7,7 @@ anders als die Fall-Demos im Portfolio (ein Anwendungsfall, mehrere Verfahren im
 Welche von mehreren Kandidaten-Standorten soll man eröffnen, wenn jeder Kunde vom nächsten offenen Standort beliefert wird? Jeder Standort kostet Fixkosten, jede Belieferung Nachfrage mal Entfernung.
 
 Es ist dieselbe Ja/Nein-Entscheidung wie im [fixkosten-netzdesign-demo](https://github.com/sebastian-hanisch/fixkosten-netzdesign-demo) (Stück 10 der Netzwerkfluss-Linie), und dort war die LP-Schranke **schwach** (im Mittel 70,7 % des Optimums). Hier ist sie **fast exakt**: die LP-Relaxation trifft das Optimum in 38 von 40 Kartennetzen.
-Die Demo zeigt, **warum** (die Kopplung x ≤ y je Kunde statt einer Summe), wie nah die einfachen Heuristiken **Add**, **Drop** und **Interchange** kommen, wie **Dual Ascent** (Erlenkotter 1978) eine Schranke ganz ohne LP-Löser liefert – und **wann** UFL trotzdem schwer wird (Gleichstandsnetze).
+Die Demo zeigt, **warum** (die Kopplung x ≤ y je Kunde statt einer Summe), wie nah die einfachen Heuristiken **Add**, **Drop** und **Interchange** kommen, wie **Dual Ascent** (hier eine vereinfachte Variante in Anlehnung an Erlenkotter 1978) eine Schranke ganz ohne LP-Löser liefert – und **wann** UFL trotzdem schwer wird (Gleichstandsnetze).
 
 **Einordnung in die Reihe (die Kanten des Graphen):** Kontrast zu Stück 10 (gleiche Fixkosten-Entscheidung, dort teilen sich Güter Kapazitäten und die Schranke ist schwach, hier nicht); Verwandte ohne eigenes Stück: [kmeans-demo](https://github.com/sebastian-hanisch/kmeans-demo) (Depotwahl ohne Fixkosten; das Zentrum ist dort umschaltbar zwischen Mittelwert und Medoid (k-Medoids), mit dem exakten p-Median als Vergleich; wird die Zahl der Standorte vorgegeben und sind die Fixkosten 0, ist das p-Median = k-Medoids mit Entfernungen, ein eigenes Stück dafür gibt es nicht),
 `ems_demo` (Rettungsdienst-Standorte mit Verfügbarkeit, Fall-Demo) und [projektauswahl-demo](https://github.com/sebastian-hanisch/projektauswahl-demo) (dort die Negativkontrolle „eine von mehreren Anlagen genügt“ – genau das ist UFL).
@@ -36,8 +36,10 @@ Warum: die starke Formulierung verlangt für jeden Kunden den *ganzen* Standort 
 **Heuristiken.** Abstand zum Optimum über die 40 Kartennetze: **Add** im Mittel 1,87 % (Median 1,01 %, schlechtestes Netz 7,96 %, exakt in 6 Netzen), **Drop** 0,11 % (Median 0,00 %, schlechtestes 0,84 %, exakt in 27), **Interchange** 0,11 % (0,00 %; 1,37 %; exakt in 32). Drop ist in **32** Netzen besser als Add und in einem schlechter. Über die Fixkosten wird Add schlechter (0,58 / 1,09 / 1,58 / 2,28 / 3,85 %), Drop bleibt näher am Optimum (0,02 / 0,10 / 0,11 / 0,55 / 0,99 %), Interchange auch (0,02 / 0,00 / 0,18 / 0,22 / 0,31 %).
 Auf den Karten heißt das: die Heuristiken sind hier fast so gut wie die Exakte – die Schranke wird gebraucht, um das zu **wissen**.
 
-**Dual Ascent.** Die Kundenwerte v_j werden angehoben, bis ein Standort „voll bezahlt“ (knapp) ist; ihre Summe ist eine untere Schranke, ganz ohne LP-Löser. **Ohne Anpassung** erreicht sie über 40 Kartennetze im Mittel nur **87,8 %** (schlechtestes Netz 76,7 %) und fällt mit den Fixkosten von 96,8 auf 75,3 % (Faktor 25 bis 400 %); **mit Anpassung** (Kundenwert auf den niedrigsten knappen Standort senken, alle anderen erneut anheben, behalten, wenn die Summe steigt; vereinfacht gegenüber Erlenkotters DUALOC) im Mittel **99,4 %** (schlechtestes 97,3 %, in 30 Netzen mindestens 99 %) und über die Fixkosten 99,9 / 99,6 / 99,3 / 99,1 / 99,3 %.
+**Dual Ascent.** Die Kundenwerte v_j werden angehoben, bis ein Standort „voll bezahlt“ (knapp) ist; ihre Summe ist eine untere Schranke, ganz ohne LP-Löser. **Ohne Anpassung** erreicht sie über 40 Kartennetze im Mittel nur **87,8 %** (schlechtestes Netz 76,7 %) und fällt mit den Fixkosten von 96,8 auf 75,3 % (Faktor 25 bis 400 %); **mit Anpassung** (Kundenwert auf den niedrigsten knappen Standort senken, alle anderen erneut anheben, behalten, wenn die Summe steigt; eine eigene, vereinfachte Regel) im Mittel **99,4 %** (schlechtestes 97,3 %, in 30 Netzen mindestens 99 %) und über die Fixkosten 99,9 / 99,6 / 99,3 / 99,1 / 99,3 %.
 Die **Auswahl aus den knappen Standorten** (komplementärer Schlupf, Complementary Slackness: keine zwei offenen Standorte, zu denen derselbe Kunde beiträgt) liegt im Mittel **4,0 %** über dem Optimum und ist nur in **4** Netzen bewiesen optimal; mit anschließendem Interchange 0,02 % (schlechtestes Netz 0,41 %, exakt in 35).
+
+**Abweichung vom klassischen Aufstieg.** Die Demo hebt jeden Kundenwert in einem Zug an, bis ein Standort den Kunden blockiert. Letchford und Miller (2012) beschreiben den Aufstieg in Runden: je Runde und Kunde höchstens bis zur nächsten Kostenstufe. Dieser rundenweise Aufstieg (im Test nachgebaut, ohne Anpassung) erreicht über die 40 Kartennetze im Mittel **99,8 %** gegen 87,8 % der Demo-Variante und trifft im Standardnetz in allen vier Kundenreihenfolgen das Optimum 39 967. Die hier genannten Werte zum Dual Ascent, auch der Nutzen der Anpassung und der Einfluss der Reihenfolge, gelten für die Variante der Demo.
 
 **Gleichstandsnetze** (30 × 30, ganzzahlige Kosten 1 bis 5, Fixkosten 3 oder 4, 40 Netze): hier wird UFL schwer. Starke LP im Mittel **97,3 %** (schlechtestes 95,3 %), der LP-Wert ist nur in **1** von 40 Netzen gleich dem Optimum; schwache LP 69,9 %. Add 3,07 % (Median 2,17, schlechtestes 10,64, exakt in 9), Drop 5,02 % (4,26; 13,33; exakt in 2), Interchange 1,79 % (2,04; 8,51; exakt in 18): **Add ist in 20 Netzen besser als Drop, in 8 schlechter** – umgekehrt wie auf der Karte.
 Dual Ascent mit Anpassung erreicht 93,6 % (schlechtestes 89,1 %, ohne Anpassung 82,1 %), bewiesen in keinem Netz; die Auswahl aus den knappen Standorten liegt 26,7 % über dem Optimum, mit Interchange 1,32 % (schlechtestes 6,25 %, exakt in 22). Über die Fixkosten (25 bis 400 %, 20 Netze): starke LP 99,9 / 98,6 / 97,5 / 96,7 / 96,7 % (LP-Wert = Optimum in 19 / 3 / 1 / 1 / 2 Netzen), schwache LP 97,6 / 82,6 / 70,2 / 61,7 / 56,4 %, Dual Ascent mit Anpassung 99,8 / 95,2 / 93,3 / 91,7 / 85,9 %. Bei niedrigen Fixkosten ist auch dieses Netz leicht.
@@ -58,18 +60,24 @@ Dual Ascent mit Anpassung erreicht 93,6 % (schlechtestes 89,1 %, ohne Anpassung 
 
 Vor dem Bau standen mehrere Vermutungen im Plan (Modellprüfung der Erweiterung E3). Gemessen:
 
-- **„Dual Ascent liefert eine Schranke nahe der LP“ – ohne Anpassung widerlegt.** 87,8 % im Mittel, mit den Fixkosten fallend bis 75,3 %; erst der Anpassungsschritt hebt sie auf 99,4 %. Die erste Fassung des Prototyps (nur der Aufstieg) hätte die Demo schwach aussehen lassen, ohne dass das Verfahren schwach ist.
+- **„Dual Ascent liefert eine Schranke nahe der LP“ – ohne Anpassung nicht in der Variante der Demo.** 87,8 % im Mittel, mit den Fixkosten fallend bis 75,3 %; der Anpassungsschritt hebt sie auf 99,4 %. Das liegt an der Vereinfachung des Aufstiegs: rundenweise sind es schon ohne Anpassung 99,8 % (siehe oben).
 - **„Die Auswahl aus den knappen Standorten ist fast optimal und beweist das Optimum“ – widerlegt.** 4,0 % im Mittel über dem Optimum (26,7 % auf Gleichstandsnetzen), bewiesen in 4 von 40 Kartennetzen; erst ein Interchange danach bringt sie auf 0,02 %.
 - **„Drop ist besser als Add“ – nur auf Karten.** Dort in 32 von 40 Netzen (1,87 gegen 0,11 %); auf Gleichstandsnetzen kehrt es sich um (Add 3,07 %, Drop 5,02 %). Kein Verfahren gewinnt überall.
 - **„Interchange findet immer das Optimum“ – nein.** Im Lehrnetz „steckt fest“ bleibt er bei 21 (Optimum 20); auf Karten trifft er in 32 von 40, auf Gleichstandsnetzen in 18 von 40 Netzen.
 - **„UFL ist mit der LP schwer“ – nicht auf Zufallsdaten.** Der LP-Wert ist in 38 von 40 Kartennetzen gleich dem Optimum; schwer wird es nur bei Gleichständen (LP 97,3 %, in 1 von 40 Netzen gleich dem Optimum). Die schwache Formulierung dagegen liegt bei 61 %: die *Formulierung* macht den Unterschied, nicht das Modell.
-- **„Die Reihenfolge der Kunden ist egal“ – nein.** Im Standardnetz schwankt die Schranke ohne Anpassung zwischen 32 870 und 37 781, mit Anpassung zwischen 33 924 und 39 944; „nächste Kunden zuerst“ ist am schlechtesten.
+- **„Die Reihenfolge der Kunden ist egal“ – nicht in der Variante der Demo.** Im Standardnetz schwankt die Schranke ohne Anpassung zwischen 32 870 und 37 781, mit Anpassung zwischen 33 924 und 39 944; „nächste Kunden zuerst“ ist am schlechtesten.
 - **Bestätigt:** die starke LP trifft das Optimum fast immer (38 von 40); die schwache fällt mit den Fixkosten (81 auf 46 %); die Heuristiken sind auf Karten fast exakt.
 
 ## Grenzen (was die Demo nicht zeigt)
 
-Unkapazitiert (mit Kapazitäten und Single-Sourcing ist die Schranke wieder schwach; das ist das nächste Stück der Linie mit Lagrange-Relaxation), Kosten linear in Entfernung und Nachfrage (Luftlinie in Zehntel-Einheiten, ganzzahlig), eine Ebene (kein Location-Routing), keine feste Standortzahl (p-Median), Dual Ascent mit vereinfachter Anpassung (nicht Erlenkotters volle DUALOC-Anpassung), erzeugte Netze ohne Fremddaten; die Gleichstandsnetze sind eine Konstruktion, kein Praxisfall.
+Unkapazitiert (mit Kapazitäten und Single-Sourcing ist die Schranke wieder schwach; das ist das nächste Stück der Linie mit Lagrange-Relaxation), Kosten linear in Entfernung und Nachfrage (Luftlinie in Zehntel-Einheiten, ganzzahlig), eine Ebene (kein Location-Routing), keine feste Standortzahl (p-Median), Dual Ascent in vereinfachter Form (Aufstieg in einem Zug je Kunde, eigene Anpassung und Auswahlregel, nicht Erlenkotters Verfahren), erzeugte Netze ohne Fremddaten; die Gleichstandsnetze sind eine Konstruktion, kein Praxisfall.
 Die Einheit „bewertete Nachbarn“ ist eine Zählung, keine Uhr; sie gewichtet jede Bewertung gleich, obwohl eine Bewertung mit der Zahl der offenen Standorte teurer wird.
+
+## Literatur
+
+- Letchford, A. N.; Miller, S. J. (2012): Fast bounding procedures for large instances of the Simple Plant Location Problem, *Computers & Operations Research* 39, 985–990, [Autorenseite](https://www.lancaster.ac.uk/staff/letchfoa/articles/2012-splp-bounds.pdf). Gelesen: Einleitung und Abschnitte 2 und 3 (Anfang). Bilde und Krarup (1977) und Erlenkotter (1978) sind hier danach zitiert.
+- Vygen, J. (2005): [Approximation Algorithms for Facility Location Problems](https://www.or.uni-bonn.de/~vygen/files/fl.pdf), Abschnitt 3.1 (Set Cover).
+- Li, S. (2013): A 1.488 approximation algorithm for the uncapacitated facility location problem, [Autorenseite](https://tcs.nju.edu.cn/shili/papers/UFL-IC2013.pdf) (gelesen: Zusammenfassung und Einleitung; metrische Kosten).
 
 ## Dateien
 
@@ -82,7 +90,7 @@ Die Einheit „bewertete Nachbarn“ ist eine Zählung, keine Uhr; sie gewichtet
 | `ufl_exact.py` | HiGHS: Optimum (MILP), starke und schwache LP, Brute Force für Kleinstnetze |
 | `ufl_evaluation.py`, `ufl_visualization.py` | Vergleiche, Reihen, Verteilungen; Karte, Kostenmatrix, Balken, Reihen |
 | `ufl_presets.py`, `ufl_constants.py` | Presets, Permalink, Regler-Grenzen, feste Seeds |
-| `tests/` | 426 Tests: Szenario, Heuristiken (Lehrnetze, Brute Force), Dual (von Hand, Zulässigkeit, Maximalität), Exakt, Presets, Zahlen (`test_claims.py`), App |
+| `tests/` | 427 Tests: Szenario, Heuristiken (Lehrnetze, Brute Force), Dual (von Hand, Zulässigkeit, Maximalität), Exakt, Presets, Zahlen (`test_claims.py`), App |
 
 Lokal starten: `pip install -r requirements.txt`, dann `streamlit run app.py`; Tests: `pip install -r requirements-dev.txt`, dann `python -m pytest tests`.
 
